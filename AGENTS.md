@@ -127,6 +127,114 @@ knowledgeChunks:  id, framework, title, content, embedding(JSON), metadata(JSON)
 
 Próximo: agregar `pgvector` extension para búsqueda semántica en knowledgeChunks.embedding.
 
+## Build Plan (8 semanas)
+
+Completado ✅ | En progreso ⏳ | No iniciado ❌
+
+### Fase 0: Fundación (Semana 1) — 75% ✅
+| Task | Estado | Description |
+|------|--------|-------------|
+| 0.1 Benchmark | ✅ | 22 modelos, scoring engine, champion DeepSeek V3 |
+| 0.2 Plataforma base | ✅ | Next.js + shadcn + Drizzle + Supabase + layout |
+| 0.3 Knowledge Base | ✅ | 1,909 chunks de 11 fuentes (falta pgvector) |
+| 0.4 Pipeline RAG | ✅ | POST /api/rag/query con filtro por framework |
+
+### Fase 1: Assessment Engine (Semana 2) — 0% ❌
+| Task | Priority | Description |
+|------|----------|-------------|
+| 1.1 Domain model | 🔴 | 23 dimensiones en 6 bloques (A-F), scoring bimodal |
+| 1.2 Orchestrator Agent | 🔴 | Grafo LangGraph: evalúa resultados, decide qué agente activar |
+| 1.3 Assessment Agent | 🔴 | Árbol conversacional 23 dimensiones, 3 fases, branching |
+| 1.4 Methodology Architect | 🔴 | Toma diagnóstico → genera metodología a medida |
+| 1.5 Dashboard resultados | 🔴 | Radar chart, nivel madurez, brechas, PDF exportable |
+
+### Fase 2: Risk + Prioritization (Semana 3) — 0% ❌
+| Task | Priority | Description |
+|------|----------|-------------|
+| 2.1 Integrar LeanPort | 🟡 | Evaluar submódulo vs migración (LeanPort existe con 6 métodos, risk matrix, Elle) |
+| 2.2 Risk Management | 🟡 | Matriz 5x5 MIL-STD-882B + ROAM + risk agent |
+| 2.3 Prioritization Engine | 🟡 | WSJF, RICE, ICE, MoSCoW, Eisenhower, Kano, etc. |
+| 2.4 Fallback templates | 🟢 | Excel templates (baja prioridad) |
+
+### Fase 3: Agent Swarm (Semanas 4-5) — 0% ❌
+| Task | Description |
+|------|-------------|
+| 3.1 Agent Factory | System prompt + RAG retriever + tools |
+| 3.2-3.9 | 8 agentes de framework (ver abajo) |
+| 3.10 Procesos Agent | Diagramas Mermaid desde descripciones |
+| 3.11 Automation Architect | Workflows Make + n8n |
+
+### Fase 4: Integraciones (Semana 6) — 0% ❌
+Make, n8n, Notion, ClickUp, Trello (lectura)
+
+### Fase 5: Plataforma (Semanas 7-8) — 0% ❌
+Pricing tiers, team management, reportes PDF, onboarding wizard
+
+## Assessment Structure (23 dimensiones, 6 bloques)
+
+| Bloque | Dimensiones | Lo que mide |
+|--------|-------------|-------------|
+| **A** Estrategia (5) | Liderazgo, Visión, Alineación, OKRs, Cultura | Dirección estratégica |
+| **B** Estructura (4) | Gobierno TI, Arquitectura, PMO, Proveedores | Marco organizacional |
+| **C** Ejecución (5) | Entrega, Calidad, Riesgos, Capacidad, Métricas | Operación y entrega |
+| **D** Innovación (3) | Innovación, Cliente, Aprendizaje | Capacidad de evolucionar |
+| **E** Personas (3) | Talento, Equipos, Comunicación | Factor humano |
+| **F** Finanzas (3) | Presupuesto, ROI, Costos | Salud financiera |
+
+Cada dimensión usa scoring multi-respondente (CEO, PMO, SM, Dev) con
+pesos dinámicos según nivel de madurez y detección de discrepancia >30%.
+
+## Agent System (14 roles)
+
+| # | Agente | Framework | Activa cuando... |
+|---|--------|-----------|------------------|
+| 0 | **Orchestrator** | Multi | Siempre activo, coordina todos los agentes |
+| 1 | **Assessment Agent** | Multi | Fase 1-3: entrevista conversacional |
+| 2 | **Portfolio Manager** | SAFe LPM | Score bajo en alineación estratégica |
+| 3 | **Program Manager** | SAFe + PMBOK | Dependencias entre equipos/proyectos |
+| 4 | **Gobierno Empresarial** | COBIT 2019 | Score bajo en gobierno TI |
+| 5 | **Project Manager** | PMBOK 7/8 | Score bajo en entrega/planificación |
+| 6 | **RTE** | SAFe RTE 6.0 | Múltiples equipos Scrum sin coordinación |
+| 7 | **Scrum Master** | Scrum Guide | Score bajo en agilidad/eventos Scrum |
+| 8 | **Arquitecto** | TOGAF 10 | Score bajo en arquitectura empresarial |
+| 9 | **Soporte** | ITIL 4 | Score bajo en operaciones/SLA |
+| 10 | **Methodology Architect** | Multi | Fase 4: genera metodología personalizada |
+| 11 | **Procesos Agent** | BPMN | Necesita diagramas de procesos |
+| 12 | **Automation Architect** | Make/n8n | Necesita automatizar flujos |
+| 13 | **Risk Agent** | MIL-STD-882B | Score alto en riesgo (Fase 2) |
+
+Máximo 2 agentes simultáneos recomendados. Handoff bidireccional con contexto compartido.
+
+## Scoring Algorithm (Assessment)
+
+```
+Score = precision × 0.40 + coherence × 0.35 + latencyScore × 0.12 + throughputScore × 0.08 + costBonus × 0.05
+
+latencyScore  = max(0, 100 - log2(latencyMs/250) × 10)      # logarítmica: 250ms=100, 4s=60
+throughputScore = min(100, log2(tok/s/10) × 20)              # logarítmica: 50tok/s=46, 200=86
+costBonus     = free ? 5 : low ? 3 : 0
+```
+
+## Champion Config
+
+```yaml
+primary:
+  model: DeepSeek V3
+  provider: openrouter
+  modelName: deepseek/deepseek-chat
+  score: 68/100
+fallback:
+  model: Llama 3.3 70B
+  provider: groq
+  modelName: llama-3.3-70b-versatile
+by_task:
+  chat:     DeepSeek V3
+  rag:      DeepSeek V3
+  scoring:  DeepSeek V3
+  reasoning:Llama 4 Scout (Groq)
+  creative: MythoMax L2 13B
+```
+
 ## User Preferences (Shari)
 
 - Responde en **español**
