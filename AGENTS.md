@@ -1,91 +1,137 @@
 <!-- BEGIN:nextjs-agent-rules -->
-# This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
-
-Key Next.js 16 changes:
-- `params` is now `Promise<{}>` — must be awaited
-- `middleware.ts` renamed to `proxy.ts`
+# Next.js 16 Breaking Changes
+- `params` is **`Promise<{}>`** — must `await params` in layouts/pages/generateMetadata
+- `middleware.ts` renamed to **`proxy.ts`**
 - `next lint` deprecated — use `eslint` directly
-- `maxTokens` → `maxOutputTokens` in AI SDK v6
+- `next build` no longer auto-runs linter
+- `viewport`/`themeColor`/`colorScheme` removed from metadata — use `generateViewport`
+- Read `node_modules/next/dist/docs/` for latest API
 <!-- END:nextjs-agent-rules -->
 
-# TransformAI — Agent Context
+# TransformAI — Full Agent Context
 
-## Stack
-- Next.js 16.2.9 (App Router) + Turbopack
-- Tailwind CSS v4 + shadcn/ui
-- Drizzle ORM + Supabase (PostgreSQL)
-- Vercel AI SDK v6 (@ai-sdk/openai, @ai-sdk/groq)
-- React 19
+## Quick Identity
+- **Usuario:** Shari / Jhordy — México, CTO en formación, Full Stack
+- **Proyecto:** TransformAI — plataforma de agentes IA conversacionales para transformación digital
+- **Stack:** Next.js 16.2.9 + shadcn/ui + Tailwind v4 + Drizzle + Supabase + Vercel AI SDK v6
+- **Repo:** `C:\Users\shari\OneDrive\Escritorio\transformai\`
 
-## Project Structure
+## Project Vision
+Evaluar madurez digital organizacional (23 dimensiones, 6 bloques) mediante entrevista
+conversacional con IA → diagnosticar perfil bimodal → recomendar metodología a medida
+(PMBOK + SAFe + Scrum + ITIL + COBIT + TOGAF) → desplegar agentes especializados.
 
-| Path | Description |
-|------|-------------|
-| `src/app/` | App Router pages |
-| `src/app/api/rag/query/route.ts` | RAG query endpoint (POST) |
-| `src/components/app-sidebar.tsx` | Main navigation sidebar |
-| `src/lib/ai/provider.ts` | Multi-LLM abstraction (OpenRouter, Groq, Pollinations, OpenCode) |
-| `src/lib/db/schema.ts` | Drizzle schema (5 tables) |
-| `src/lib/rag/index.ts` | Keyword-based RAG search (1,909 chunks) |
-| `src/lib/supabase/` | Supabase client/server |
-| `scripts/chunk-knowledge.ts` | Extract knowledge chunks from framework PDFs |
-| `data/chunks/knowledge-chunks.json` | 1,909 chunks from PMBOK, SAFe, Scrum, ITIL, COBIT, TOGAF |
+No es un tracker, no es e-learning, no es consultoría. Es una plataforma de **conocimiento**.
 
-## Routes
+## What's Real vs Placeholder
 
-| Route | Type | Description |
-|-------|------|-------------|
-| `/` | Static | Redirects to /dashboard |
-| `/dashboard` | Static | Dashboard placeholder |
-| `/assessment` | Static | Assessment page placeholder |
-| `/knowledge` | Static | Knowledge Base with RAG query UI |
-| `/settings` | Static | LLM providers configuration |
-| `/api/rag/query` | Dynamic (POST) | RAG: busca chunks + genera respuesta con LLM |
+| Feature | Status | Notes |
+|---------|--------|-------|
+| Next.js base + shadcn/ui | ✅ Real | Layout, sidebar, routing |
+| Drizzle schema | ✅ Real | 5 tablas: users, orgs, members, assessments, knowledge_chunks |
+| Supabase clients | ✅ Real | browser + server, requiere credenciales en .env |
+| LLM Provider abstraction | ✅ Real | OpenRouter, Groq, Pollinations, OpenCode |
+| RAG pipeline (keyword) | ✅ Real | 1,909 chunks, POST /api/rag/query |
+| Knowledge Base UI | ✅ Real | Filtro por framework, consulta en vivo |
+| LLM Benchmark | ✅ Real | En `../Design-Sprint-TransformAI/benchmark/` — 22 modelos, scoring engine |
+| Assessment engine | ⏳ Placeholder | Solo página vacía — falta el árbol conversacional de 23 dimensiones |
+| Dashboard | ⏳ Placeholder | Cards estáticas sin datos reales |
+| Settings LLM form | ⏳ Placeholder | Solo lista visual de providers, sin formulario funcional |
+| Agent system (14 roles) | ❌ No started | Orchestrator, Assessment, Methodology Architect, etc. |
+| LeanPort integration | ❌ No started | Risk matrix, prioritization, Agent Elle — existe en proyecto separado |
+| pgvector embeddings | ❌ No started | RAG usa keyword search, falta embedding + vector search |
+| Auth multi-tenant | ❌ No started | Supabase Auth configurado pero sin login real |
 
-## LLM Providers
+## Coding Conventions
 
-Configured in `src/lib/ai/provider.ts`:
-- **openrouter** — Default champion: DeepSeek V3 (deepseek/deepseek-chat)
-- **groq** — Default: Llama 3.1 8B (llama-3.1-8b-instant)
-- **pollinations** — No API key needed (text.pollinations.ai)
-- **opencode** — Custom endpoint via OPENCODE_API_KEY/OPENCODE_BASE_URL
+### General
+- **Idioma:** Código en inglés, UI en español, comentarios en español
+- **Imports:** `@/` path alias para src/
+- **Types:** Strict mode, evitar `any`, exportar interfaces
+- **Components:** shadcn/ui style — `cn()` para clases, `forwardRef` cuando aplica
+- **Server Components por defecto**, `'use client'` solo cuando hay estado/eventos
 
-Benchmark results (scoring: precision 40% + coherence 35% + latency 12% + throughput 8% + free 5%):
-1. DeepSeek V3 — 68/100 (OpenRouter, free)
-2. Llama 3.3 70B Groq — 68/100
-3. Llama 4 Scout Groq — 68/100
-4. Llama 3.1 8B Groq — 67/100
-5. Qwen 3 Coder — 66/100
-6. Qwen Plus — 65/100
-7. Gemini 2.5 Flash — 63/100
-8. MythoMax L2 13B — 61/100
-9. Llama 3.3 70B — 58/100
+### Files & Naming
+- `page.tsx` — server component por defecto
+- `route.ts` — API routes (POST /api/rag/query)
+- `*.tsx` — React components, PascalCase
+- `*.ts` — Utilities, camelCase
+- `lib/` — Lógica pura (sin JSX)
+- `components/` — UI components (con JSX)
 
-## RAG Pipeline
-
-`POST /api/rag/query`
-```json
-{ "query": "string", "framework": "pmbok|safe|scrum|itil|cobit|togaf", "provider": "openrouter", "modelName": "string" }
+### LLM Provider Pattern (src/lib/ai/provider.ts)
+```typescript
+// Cada provider implementa: (cfg) => LanguageModel
+// Usar createOpenAI para OpenAI-compatible, createGroq para Groq
+// chat() unifica todos los providers con system + prompt
 ```
-Returns: `{ answer, sources: [{title, framework, source}], totalChunks, usage }`
 
-## Database (Drizzle)
+### RAG Pattern (src/lib/rag/index.ts)
+```typescript
+// Keyword search sobre knowledge-chunks.json
+// simpleSearch(query, framework?, topK) → chunks ranked by term frequency
+// queryRag() devuelve chunks + context string para LLM
+```
 
-Tables: `users`, `organizations`, `organization_members`, `assessments`, `knowledge_chunks`
-Future: pgvector on knowledge_chunks.embedding for semantic search.
+## Failure Modes & Gotchas
 
-## Related Projects
+1. **AI SDK v6 `maxTokens` → `maxOutputTokens`** — el parámetro cambió de nombre
+2. **`params` es Promise** — olvidar `await params` causa error en tiempo de compilación
+3. **Ollama offline** — si no corre `ollama serve`, falla con "Cannot connect"
+4. **Pollinations API lenta** — a veces timeout, es gratis sin API key
+5. **NVIDIA API cambió** — modelo `nvidia/llama-3.1-nemotron-70b-instruct` no funciona en /v1/chat/completions (solo `meta/llama-3.3-70b-instruct` funciona)
+6. **Keyword RAG limitado** — no entiende sinónimos, solo matching exacto de términos
+7. **No hay tests** — el proyecto no tiene suite de tests configurada aún
+8. **DeepSeek V3 es champion pero lento** — 14s de latencia promedio vs Groq ~1s
 
-- `C:\Users\shari\OneDrive\Escritorio\Matriz_de_priorizacion\LeanPort\` — Full-featured portfolio management app with prioritization (WSJF/RICE/MoSCoW), risk matrix 5x5, Agent Elle
-- `C:\Users\shari\OneDrive\Documentos\Diagramas\arquitecto-prompts-web\` — Multi-LLM prompt engineering platform (reference for Vercel AI SDK patterns)
-- `C:\Users\shari\OneDrive\Documentos\Diagramas\Design-Sprint-TransformAI\benchmark\` — LLM benchmark code (22 models, scoring engine)
+## Commands
 
-## Architecture Decisions
+```bash
+npm run dev        # Dev server :3000
+npm run build      # Build producción
+npm run lint       # ESLint
+npm run db:push    # Push schema a Supabase
+npm run db:studio  # Drizzle Studio UI
+npx tsx scripts/chunk-knowledge.ts  # Re-extraer chunks de PDFs
+```
 
-1. **Drizzle + Supabase** over Prisma — requested by user, performance
-2. **Keyword RAG first** — pgvector embeddings planned for later
-3. **AI SDK v6 over direct fetch** — provider abstraction, streaming
-4. **No paid models** — all free tier, configurable via Settings UI
-5. **API keys from frontend** — persisted to .env via server action
+## Related Projects (Reference Code)
+
+| Project | Path | What to borrow |
+|---------|------|----------------|
+| **LeanPort** | `C:\Users\shari\OneDrive\Escritorio\Matriz_de_priorizacion\LeanPort\` | RiskMatrix 5x5, Prioritization (WSJF/RICE/MoSCoW), Agent Elle system, next-auth setup, Gantt chart |
+| **Arquitecto Prompts** | `C:\Users\shari\OneDrive\Documentos\Diagramas\arquitecto-prompts-web\` | Vercel AI SDK patterns, multi-LLM provider integration, Tron-themed UI |
+| **Benchmark** | `C:\Users\shari\OneDrive\Documentos\Diagramas\Design-Sprint-TransformAI\benchmark\` | Scoring engine, 22 model configs, test cases, provider implementations |
+| **Architecture Doc** | `C:\Users\shari\OneDrive\Documentos\Diagramas\Design-Sprint-TransformAI\12-platform-architecture-v2.md` | Full spec: 23 dimensions, scoring algorithm, agent definitions, build plan |
+
+## Architecture Decisions (ADRs)
+
+1. **Drizzle + Supabase** sobre Prisma — solicitado por Shari, mejor rendimiento
+2. **Keyword RAG first** — pgvector embeddings se agregan después
+3. **AI SDK v6 sobre fetch directo** — abstracción de providers, streaming nativo
+4. **Solo modelos gratuitos** — sin API keys de pago, todo configurable desde UI
+5. **API keys desde frontend** — se persisten en .env del servidor vía server action
+6. **Benchmark propio** — no confiar en rankings públicos, medir con casos reales de frameworks
+7. **Pollinations sin API key** — URL base: `https://text.pollinations.ai`, modelo: `openai`
+
+## Database Schema (Drizzle)
+
+```typescript
+// 5 tablas actuales:
+users:            id, email, name, avatarUrl, createdAt, updatedAt
+organizations:    id, name, slug, createdAt
+organizationMembers: id, orgId, userId, role, joinedAt
+assessments:      id, orgId, title, status, responses(JSON), scores(JSON)
+knowledgeChunks:  id, framework, title, content, embedding(JSON), metadata(JSON)
+```
+
+Próximo: agregar `pgvector` extension para búsqueda semántica en knowledgeChunks.embedding.
+
+## User Preferences (Shari)
+
+- Responde en **español**
+- Prefiere **conciso y directo** — sin explicaciones de lo obvio
+- Segundo cerebro en Obsidian: `C:\Users\shari\OneDrive\Documentos\Diagramas\`
+- Stack personal: Ollama (15 modelos), LM Studio, React, TypeScript, Tailwind
+- Proyecto activo: Onepage JZB (React 19, CMS landing page)
+- Odia: diseños genéricos de IA, layouts centrados de 3 columnas, gradients morados
